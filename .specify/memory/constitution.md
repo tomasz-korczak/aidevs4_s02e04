@@ -1,50 +1,97 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: (unfilled template) → 1.0.0
+Principles defined:
+  - I. Zero-Argument Console Entry (new)
+  - II. Single-Execution CTF Flow (new)
+  - III. OpenRouter LLM Integration (new)
+  - IV. Simplicity (new)
+Added sections: Technical Constraints, Development Standards
+Removed sections: Template placeholder principles V–VII
+Templates:
+  - .specify/templates/plan-template.md: ✅ updated (Constitution Check gates)
+  - .specify/templates/spec-template.md: ✅ no changes required
+  - .specify/templates/tasks-template.md: ✅ updated (foundational task examples)
+  - .specify/templates/commands/*.md: N/A (not present)
+Follow-up TODOs: none
+-->
+
+# S02E04 CTF Solver Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Zero-Argument Console Entry
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The application MUST be a console program invoked with no command-line parameters.
+Configuration (API keys, endpoints, model selection) MUST come from environment
+variables or embedded defaults—not from argv parsing.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: The exercise is a single scripted run; CLI flags add complexity with
+no user-facing benefit.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Single-Execution CTF Flow
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+On startup the application MUST execute a predetermined sequence of actions against
+the CTF challenge, inspect each outcome, and decide the next step until the flag is
+found or the run ends. The process MUST NOT require user interaction mid-run and
+MUST exit when complete.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: The goal is autonomous flag discovery in one invocation, matching the
+exercise format.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. OpenRouter LLM Integration
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+LLM calls MUST go through the OpenRouter API. The API key MUST NOT be hardcoded;
+load it from an environment variable. Prompts and responses MUST be used to plan
+actions and interpret challenge results toward flag discovery.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: The exercise depends on LLM reasoning; OpenRouter is the mandated
+provider and secrets must stay out of source control.
+
+### IV. Simplicity
+
+Implement only what is required to solve the CTF exercise. Avoid frameworks,
+abstractions, or features beyond the single-run solver flow. Prefer direct,
+readable code over extensibility.
+
+**Rationale**: This is a one-time exercise, not a product; YAGNI keeps delivery
+fast and reviewable.
+
+## Technical Constraints
+
+- **Runtime**: Console application (language chosen at implementation time).
+- **Invocation**: `dotnet run`, `python main.py`, or equivalent—no arguments.
+- **LLM provider**: OpenRouter HTTP API only.
+- **Secrets**: `OPENROUTER_API_KEY` (or project-agreed env var name) via environment;
+  never committed to the repository.
+- **Output**: Progress, action results, and the discovered flag (if any) MUST be
+  written to stdout; errors to stderr.
+- **Persistence**: No database or long-lived state required unless the CTF challenge
+  demands it within the single run.
+
+## Development Standards
+
+- Manual end-to-end run against the live CTF challenge is sufficient verification;
+  automated tests are optional unless explicitly requested.
+- `.env` files (if used locally) MUST be listed in `.gitignore`.
+- Implementation plans and specs MUST trace requirements back to flag discovery and
+  the single-run console flow.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the authoritative source for project constraints. All specs,
+plans, and tasks MUST comply with these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Amendment procedure**: Update this file, bump `CONSTITUTION_VERSION` per semantic
+versioning, set `LAST_AMENDED_DATE`, and propagate changes to dependent templates.
+
+**Versioning policy**:
+
+- MAJOR: Removal or incompatible redefinition of a core principle.
+- MINOR: New principle or materially expanded guidance.
+- PATCH: Clarifications and non-semantic wording fixes.
+
+**Compliance**: `/speckit-plan` Constitution Check and `/speckit-analyze` MUST
+validate alignment before implementation proceeds.
+
+**Version**: 1.0.0 | **Ratified**: 2026-06-21 | **Last Amended**: 2026-06-21

@@ -40,7 +40,10 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **Zero-Argument Console Entry**: No CLI argument parsing; config via env vars only
+- [ ] **Single-Execution CTF Flow**: One startup → action loop → inspect → exit; no mid-run user input
+- [ ] **OpenRouter LLM Integration**: All LLM calls via OpenRouter; API key from environment, not source
+- [ ] **Simplicity**: No scope beyond single-run CTF solver; justify any added abstraction in Complexity Tracking
 
 ## Project Structure
 

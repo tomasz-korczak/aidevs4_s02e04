@@ -63,12 +63,12 @@ description: "Task list template for feature implementation"
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T004 Configure OpenRouter API client and environment variable loading
+- [ ] T005 [P] Implement console entry point with no CLI argument parsing
+- [ ] T006 [P] Implement CTF action loop (execute → inspect → decide next step)
+- [ ] T007 Create flag detection and result-reporting logic
+- [ ] T008 Configure stdout/stderr logging for run progress
+- [ ] T009 Add `.env` / API key handling to `.gitignore` if applicable
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
