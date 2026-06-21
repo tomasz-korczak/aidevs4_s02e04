@@ -41,6 +41,12 @@ hubVerifyTool(password: string, date: string, confirmationCode: string) → stri
 | Ambiguous | Neither flag nor clear hints | Count attempt; feed raw response to LLM |
 | Transient HTTP error | Timeout / 5xx / connection | Retry; **do not** count attempt |
 
+## Candidate selection (FR-009a)
+
+`ClueCandidateStore` holds all reported candidates per clue type. The LLM chooses which
+values to pass to `hubVerifyTool`; tool descriptions or solver context SHOULD surface
+stored candidates. Hub correction feedback is used to eliminate or replace candidates.
+
 ## Pre-conditions (application guard)
 
 All three parameters MUST pass `ClueFormatValidator` before HTTP call. If invalid, tool returns error message to LLM without calling hub (no attempt consumed).

@@ -81,12 +81,12 @@
 - [x] CHK045 - Does any requirement still use open questions ("What happens when…") instead of normative MUST/SHOULD statements? [Resolved — Edge Cases are normative]
 - [x] CHK046 - Is there conflict between SC-005 ("never exceeds 10 verification submissions") and transient-failure retry semantics? [Resolved, Spec §SC-005 reworded to completed hub responses]
 - [x] CHK047 - Are plan-level implementation choices (Spring Boot, Spring AI) kept out of normative spec requirements to preserve technology-agnostic success criteria? [Traceability, Spec §Success Criteria vs Plan]
-- [ ] CHK048 - Is traceability from contracts (zmail, hub-verify, system-prompt) back to spec FR IDs established for implementation task generation? [Deferred to `/speckit-tasks`]
+- [x] CHK048 - Is traceability from contracts (zmail, hub-verify, system-prompt) back to spec FR IDs established for implementation task generation? [Resolved, tasks.md Contract → FR Traceability Matrix]
 
 ## Notes
 
 - Items validate **requirement writing quality**, not runtime behavior.
 - Clarifications integrated 2026-06-21 (rounds 1–4).
-- **47/48** items resolved; CHK048 deferred to task generation.
+- **48/48** items resolved; traceability matrix in tasks.md.
 - Clue candidates reported via `reportClueCandidate` (FR-004a); exploration counter resets on new value.
 - Ready for `/speckit-tasks`.

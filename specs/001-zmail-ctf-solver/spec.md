@@ -12,7 +12,7 @@
 
 ### Session 2026-06-21
 
-- Q: When multiple messages contain different candidate values for the same clue, how should the solver choose what to submit? → A: Track all candidates; submit best guess; use hub feedback to narrow.
+- Q: When multiple messages contain different candidate values for the same clue, how should the solver choose what to submit? → A: Track all candidates in ClueCandidateStore; LLM selects values for hubVerifyTool; use hub feedback to narrow.
 - Q: If a clue value does not match its required format before calling hubVerifyTool, what should happen? → A: Pause exploration until the LLM finds a format-valid replacement.
 - Q: If hubVerifyTool is unavailable or times out, how should that affect the 10-attempt limit? → A: Retry the same submission; transient failures do not count toward the 10 attempts.
 - Q: After a full pass over the message list without finding all three clues, what should the solver do? → A: Re-fetch the message list and continue exploring until all three clues are found.
@@ -28,6 +28,9 @@
 - Q: What resets the exploration refetch counter (FR-005a)? → A: When a new candidate clue value is extracted for date, password, or confirmation_code.
 - Q: What does zMailTool return when a seen rowID re-read is blocked? → A: Error message to the LLM without calling the hub.
 - Q: How should the application detect a newly extracted clue candidate (FR-005a)? → A: LLM calls `reportClueCandidate` tool when it identifies a candidate value.
+- Q: Who enforces inbox re-fetch when a pass completes without all three clues? → A: LLM initiates list refresh via zMailTool; CtfSolverService detects when all known rowIDs are seen but fewer than three clue types have candidates and injects a system reminder to re-fetch the inbox before continuing.
+- Q: What event increments the exploration refetch counter? → A: Each inbox list action after the first list fetch in the run; the initial list does not increment.
+- Q: Who selects the "best guess" when multiple candidates exist? → A: The LLM selects values passed to hubVerifyTool; ClueCandidateStore retains all candidates for context; hub correction feedback narrows choices.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -93,15 +96,17 @@ fail clearly when the challenge cannot be solved within the allowed verification
 definitive failure — which is the ultimate purpose of the exercise.
 
 **Independent Test**: Run the application to completion and observe either a displayed flag
-in the expected format followed by shutdown, or a hard-failure exit after exactly 10
-verification attempts without a flag.
+in the expected format followed by shutdown, or a hard-failure exit after at most 10
+completed verification attempts without a flag (transient hub failures retried without
+counting toward the limit).
 
 **Acceptance Scenarios**:
 
 1. **Given** a successful verification returning a flag, **When** the solver receives
    the flag, **Then** it displays the flag and shuts down immediately.
-2. **Given** 10 verification attempts have been made without receiving a flag, **When**
-   the 10th attempt completes, **Then** the application terminates with a hard failure.
+2. **Given** 10 completed verification attempts have been made without receiving a flag,
+   **When** the 10th completed attempt finishes, **Then** the application terminates with
+   a hard failure.
 3. **Given** 10 consecutive inbox re-fetches without a new clue candidate, **When**
    the 10th re-fetch completes, **Then** the application terminates with a hard failure.
 4. **Given** the application has shut down (success or failure), **When** checked, **Then**
@@ -120,8 +125,9 @@ verification attempts without a flag.
   attempt limit. Completed hub responses (flag, correction directions, or ambiguous
   response) each consume one attempt.
 - When multiple messages contain conflicting candidate values for the same clue, the solver
-  MUST track all candidates, submit its best guess, and use hub correction feedback to
-  narrow or replace candidates before re-submitting.
+  MUST track all candidates; the LLM submits its current best guess via hubVerifyTool
+  parameters; the application MUST use hub correction feedback to narrow or replace
+  candidates before re-submitting.
 - When a previously referenced message has been deleted before re-read, the solver MUST
   skip that message, retain any clues already extracted from it, and continue exploration;
   subsequent passes MUST re-fetch the message list to reflect current mailbox state.
@@ -167,9 +173,13 @@ verification attempts without a flag.
   message list and continue exploration rather than terminating or submitting partial
   clues. The application MUST track seen message `rowID`s and block content reads for
   already-seen messages for the remainder of the run; a blocked re-read MUST return an
-  error message to the reasoning agent without calling the hub.
+  error message to the reasoning agent without calling the hub. When all messages in
+  the current list have been seen but fewer than three clue types have stored candidates,
+  `CtfSolverService` MUST inject a system reminder to the LLM to re-fetch the inbox list
+  before further exploration.
 - **FR-005a**: Application MUST count consecutive full inbox re-fetches that yield no
-  new clue; a **new clue** is recorded when `reportClueCandidate` is called with a
+  new clue. An **inbox re-fetch** is any zMail list action after the first list fetch in
+  the run. A **new clue** is recorded when `reportClueCandidate` is called with a
   `value` not previously stored for that `clueType`. The counter MUST reset on each such
   new candidate. After 10 consecutive re-fetches without a new clue (configurable via
   `app.hub.exploration-refetch-limit`, default 10), the application MUST terminate with
@@ -178,7 +188,10 @@ verification attempts without a flag.
 - **FR-006**: Application MUST account for a dynamic mailbox where new messages may
   arrive and existing messages may be deleted during the run. If a message is deleted
   before it can be re-read, the application MUST skip it, preserve any clues already
-  extracted from prior reads, and re-fetch the message list on subsequent passes.
+  extracted from prior reads, and re-fetch the message list on subsequent passes. When
+  a content read fails because the message no longer exists, the tool MUST mark the
+  `rowID` as seen, return an error message to the LLM without failing the run, and
+  allow exploration to continue.
 - **FR-007**: Application MUST submit all three clues together for verification only
   when each clue has a candidate value that passes format validation (`YYYY-MM-DD` for
   date, `SEC-` + exactly 32 characters for confirmation_code; password has no fixed
@@ -195,9 +208,10 @@ verification attempts without a flag.
   MUST count the call as one verification attempt, provide the raw response to the
   reasoning agent, and resume exploration.
 - **FR-009a**: When multiple candidate values exist for the same clue, the application
-  MUST retain all discovered candidates, submit the current best guess, and use hub
-  correction feedback to eliminate or replace candidates until the correct value is
-  confirmed or attempts are exhausted.
+  MUST retain all discovered candidates; the LLM submits its current best guess via
+  hubVerifyTool parameters; the application MUST use hub correction feedback to
+  eliminate or replace candidates until the correct value is confirmed or attempts
+  are exhausted.
 - **FR-010**: Application MUST shut down immediately upon receiving a valid flag with
   exit code `0` and console message `SUCCESS: Flag found: {FLG:...}` (substituting the
   actual flag value).

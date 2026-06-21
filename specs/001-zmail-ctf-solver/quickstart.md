@@ -71,6 +71,7 @@ Edit `src/main/resources/application.yml` or use env-specific profile:
 | `app.hub.verify-url` | — | `https://hub.ag3nts.org/verify` |
 | `app.hub.verification-limit` | — | `10` |
 | `app.hub.exploration-refetch-limit` | — | `10` |
+| `app.hub.list-action` | — | `list` |
 | `app.llm.model` | — | `nvidia/nemotron-3-super-120b-a12b:free` |
 | `app.system-prompt` | — | see `contracts/system-prompt.md` |
 

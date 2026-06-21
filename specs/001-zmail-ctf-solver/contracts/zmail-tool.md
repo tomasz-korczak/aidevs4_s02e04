@@ -38,6 +38,14 @@ When `action` fetches message body and `additionalParams` contains `rowID` (or a
 1. If `rowID` in cache → log `WARN` `"Returning cached message content for rowID={}"`, return cached JSON.
 2. Else POST, store in cache keyed by `rowID`, return response.
 
+## Inbox list / exploration counter
+
+When `action` equals `app.hub.list-action` (default `list`):
+
+1. First list call in the run: record baseline only; do **not** increment `ExplorationRefetchTracker`.
+2. Second and subsequent list calls: increment counter (unless reset by new `reportClueCandidate`).
+3. When counter reaches `app.hub.exploration-refetch-limit`, signal hard fail to solver.
+
 ## Constraints
 
 - Read-only usage: no send/delete/modify actions invoked by application logic.
@@ -46,6 +54,9 @@ When `action` fetches message body and `additionalParams` contains `rowID` (or a
 - Seen `rowID` re-read: if content read is blocked because `rowID` was already seen,
   return an error message to the LLM without calling the hub (e.g.
   `Message rowID already seen; re-read not allowed`).
+- **Deleted message**: If a content read returns hub error (message not found / deleted),
+  mark `rowID` seen, return error JSON to LLM (e.g. `Message deleted or unavailable;
+  rowID skipped`), do not throw; preserve existing `ClueCandidateStore` entries (FR-006).
 
 ## Cache staleness
 

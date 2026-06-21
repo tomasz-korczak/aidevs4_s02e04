@@ -77,6 +77,7 @@ spring.ai.openai.chat.options.model: ${app.llm.model}
 
 **Decision**: Logback via `logback-spring.xml`:
 - Console + rolling file appender (`logs/s02e04.log`).
+- ERROR+ events routed to stderr via dedicated Logback appender; INFO/WARN to stdout.
 - Dedicated loggers: `pl.tomaszko.s02e04.tool` (tool params/results), `pl.tomaszko.s02e04.model` (prompts, tool defs, responses).
 - AOP or wrapper around tool methods and `ChatClient` calls for structured logging.
 

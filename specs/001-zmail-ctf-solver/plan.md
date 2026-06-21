@@ -12,7 +12,7 @@ Build a **zero-argument Spring Boot console application** that autonomously solv
 
 **Language/Version**: Java 23 (`C:\tools\jdk-23.0.2`)
 
-**Primary Dependencies**: Spring Boot 3.5.3, Spring AI 1.1.7 BOM, `spring-ai-starter-model-openai`, `spring-boot-starter` (no web), Jackson, Logback
+**Primary Dependencies**: Spring Boot 3.5.3, Spring AI 1.1.7 BOM, `spring-ai-starter-model-openai`, `spring-boot-starter` (no web), `spring-boot-starter-aop`, Jackson, Logback
 
 **Storage**: In-memory only (message content cache `Map<rowID, JSON>`, seen rowID set, verification counter)
 
@@ -26,7 +26,7 @@ Build a **zero-argument Spring Boot console application** that autonomously solv
 
 **Constraints**: No CLI args; secrets via `OPENROUTER_API_KEY` and `HUB_API_KEY`; full tool + model I/O logging to console and file
 
-**Scale/Scope**: One operator, one mailbox, max 10 hub verifications per run
+**Scale/Scope**: One operator, one mailbox, max 10 completed hub verification responses per run
 
 ## Constitution Check
 
@@ -55,7 +55,7 @@ specs/001-zmail-ctf-solver/
 │   ├── report-clue-tool.md
 │   ├── openrouter-chat.md
 │   └── system-prompt.md
-└── tasks.md             # Phase 2 (/speckit-tasks — not yet created)
+└── tasks.md             # Implementation tasks (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
@@ -148,6 +148,7 @@ app:
     verify-url: https://hub.ag3nts.org/verify
     verification-limit: 10
     exploration-refetch-limit: 10
+    list-action: list
   llm:
     model: nvidia/nemotron-3-super-120b-a12b:free
   system-prompt: |
@@ -162,7 +163,7 @@ app:
 | `ReportClueCandidateTool` | Store clue candidates; reset exploration counter on new value (Spec §FR-004a) |
 | `HubVerifyTool` | Validate clues; track attempts; POST verify payload; detect flag in response |
 | `ClueCandidateStore` | In-memory multi-candidate storage per clue type |
-| `CtfSolverService` | Build `ChatClient` with tools + system prompt; run until flag/limit |
+| `CtfSolverService` | Build `ChatClient` with tools + system prompt; run until flag/limit; detect incomplete pass (all rowIDs seen, <3 clue types) and inject re-fetch reminder (Spec §FR-005) |
 | `VerificationAttemptTracker` | Count completed hub responses; gate further verify calls |
 | `SeenMessageTracker` | Enforce seen rowIDs; block re-reads with error response, no hub call |
 | `ExplorationRefetchTracker` | Count consecutive inbox re-fetches; reset on new clue candidate; gate at limit |
@@ -183,6 +184,9 @@ app:
 6. **Cache**: Retained for full run; staleness accepted; WARN on hit (Spec §FR-003a).
 7. **Exit codes**: `0` on flag with `SUCCESS: Flag found: {FLG:...}`; `1` on hard fail (Spec §FR-010, §FR-011, §FR-005a).
 8. **Maven `pom.xml`**: Parent `spring-boot-starter-parent` 3.5.3; import `spring-ai-bom` 1.1.7; `maven.compiler.release` 23.
+9. **Re-fetch nudge**: After each tool round, if `SeenMessageTracker` covers all rowIDs from the last list response and `ClueCandidateStore` has fewer than three clue types, append a system message instructing the LLM to call the inbox list action again.
+10. **List-action detection**: `ZMailTool` treats `action` equal to `app.hub.list-action` (default `list`, overridable after `help`) as an inbox list fetch; increment `ExplorationRefetchTracker` on the second and subsequent list calls per run.
+11. **stderr routing**: Logback routes ERROR and above to stderr; INFO/WARN to stdout; all levels to `logs/s02e04.log` (constitution Technical Constraints).
 
 ### Agent Context
 
@@ -190,7 +194,7 @@ Cursor rules updated to reference this plan — see `.cursor/rules/specify-rules
 
 ## Phase 2 Boundary
 
-This command stops before `tasks.md`. Run `/speckit-tasks` next to generate implementation tasks.
+Implementation tasks are in [tasks.md](./tasks.md). Run `/speckit-implement` to execute them.
 
 ## Quickstart
 

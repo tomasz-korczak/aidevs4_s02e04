@@ -20,6 +20,12 @@ Default model: `nvidia/nemotron-3-super-120b-a12b:free`
 - Registered tools: `zMailTool`, `reportClueCandidate`, `hubVerifyTool`
 - Tool-call loop until model returns final text or application detects flag / hard fail
 
+## Wiring requirements
+
+- `ToolLoggingAspect` MUST advise all `@Tool` methods (enabled via `@EnableAspectJAutoProxy`).
+- `CtfSolverService` MUST invoke `ModelCommunicationLogger` before/after each `ChatClient` call.
+- Requires `spring-boot-starter-aop` in `pom.xml`.
+
 ## Logging Contract
 
 Normative requirements: Spec §FR-012, §FR-013, §FR-014.

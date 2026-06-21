@@ -56,7 +56,7 @@
 |-------|------|-------|
 | `seenRowIds` | `Set<String>` | Messages already inspected |
 | `helpInvoked` | `boolean` | zMail `help` only once per run |
-| `verificationAttemptsUsed` | `int` | Max from `app.hub-verification-limit` (default 10) |
+| `verificationAttemptsUsed` | `int` | Max from `app.hub.verification-limit` (default 10) |
 | `flag` | `String` | `{FLG:...}` when found |
 | `terminalStatus` | enum | `RUNNING`, `SUCCESS`, `HARD_FAIL` |
 
@@ -103,6 +103,8 @@ Either:
 | `app.hub.zmail-url` | `https://hub.ag3nts.org/api/zmail` | zMail endpoint |
 | `app.hub.verify-url` | `https://hub.ag3nts.org/verify` | Verify endpoint |
 | `app.hub.verification-limit` | `10` | Max completed verify attempts |
+| `app.hub.exploration-refetch-limit` | `10` | Max consecutive inbox re-fetches without new clue |
+| `app.hub.list-action` | `list` | zMail action name that fetches inbox list (FR-005a) |
 | `app.llm.model` | `nvidia/nemotron-3-super-120b-a12b:free` | OpenRouter model id |
 | `app.system-prompt` | see `contracts/system-prompt.md` | LLM system template |
 
