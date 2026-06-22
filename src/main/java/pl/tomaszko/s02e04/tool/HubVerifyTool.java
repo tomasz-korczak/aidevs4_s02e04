@@ -2,6 +2,7 @@ package pl.tomaszko.s02e04.tool;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -45,7 +46,7 @@ public class HubVerifyTool {
         this.solverOutcome = solverOutcome;
     }
 
-    @org.springframework.ai.tool.annotation.Tool(
+    @Tool( name="hubVerifyTool",
             description = "Submit password, date (YYYY-MM-DD), and confirmationCode (SEC- + 32 chars) for verification.")
     public String hubVerifyTool(String password, String date, String confirmationCode) {
         int limit = appProperties.getHub().getVerificationLimit();

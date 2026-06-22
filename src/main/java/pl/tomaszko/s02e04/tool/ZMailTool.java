@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -54,7 +55,7 @@ public class ZMailTool {
         this.solverOutcome = solverOutcome;
     }
 
-    @org.springframework.ai.tool.annotation.Tool(
+    @Tool( name="zMailTool",
             description = "Explore mailbox via hub zMail API. Supply action and optional action-specific parameters.")
     public String zMailTool(String action, Map<String, Object> additionalParams) {
         if (action == null || action.isBlank()) {

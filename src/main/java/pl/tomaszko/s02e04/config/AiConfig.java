@@ -29,7 +29,6 @@ public class AiConfig {
     @Bean
     public ChatClient chatClient(ChatClient.Builder chatClientBuilder, ToolCallbackProvider toolCallbackProvider) {
         return chatClientBuilder
-                .defaultToolCallbacks(toolCallbackProvider)
                 .build();
     }
 }

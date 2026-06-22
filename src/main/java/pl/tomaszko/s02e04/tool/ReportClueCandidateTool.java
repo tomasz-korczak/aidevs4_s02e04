@@ -1,6 +1,7 @@
 package pl.tomaszko.s02e04.tool;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 import pl.tomaszko.s02e04.service.ClueCandidateStore;
 import pl.tomaszko.s02e04.service.ExplorationRefetchTracker;
@@ -27,7 +28,7 @@ public class ReportClueCandidateTool {
         this.objectMapper = objectMapper;
     }
 
-    @org.springframework.ai.tool.annotation.Tool(
+    @Tool( name="reportClueCandidate",
             description = "Report a clue candidate found in email content. clueType: date, password, or confirmation_code.")
     public String reportClueCandidate(String clueType, String value) {
         if (clueType == null || !VALID_TYPES.contains(clueType)) {
